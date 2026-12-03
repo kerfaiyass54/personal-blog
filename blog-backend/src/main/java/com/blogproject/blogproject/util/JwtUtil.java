@@ -20,8 +20,8 @@ public class JwtUtil {
     private final long jwtExpirationMs;
 
     public JwtUtil(
-            @Value("${JWT_SECRET}") String jwtSecret,
-            @Value("${JWT_EXPIRATION_MS:900000}") long jwtExpirationMs
+            @Value("${security.jwt.secret}") String jwtSecret,
+            @Value("${security.jwt.expiration-ms:900000}") long jwtExpirationMs
     ) {
         if (jwtSecret == null || jwtSecret.getBytes(StandardCharsets.UTF_8).length < 32) {
             throw new IllegalStateException("JWT_SECRET must contain at least 32 bytes of cryptographically random data");
