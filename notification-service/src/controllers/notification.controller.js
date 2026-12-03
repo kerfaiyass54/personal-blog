@@ -43,9 +43,13 @@ export async function listNotifications(req, res) {
 
 export async function markAsRead(req, res) {
   if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid notification id' });
+  const recipientId = req.body?.recipientId;
+  if (typeof recipientId !== 'string' || !recipientId.trim()) {
+    return res.status(400).json({ error: 'recipientId is required' });
+  }
 
   const notification = await Notification.findOneAndUpdate(
-    { _id: req.params.id, recipientId: req.body?.recipientId },
+    { _id: req.params.id, recipientId: recipientId.trim() },
     { $set: { readAt: new Date() } },
     { new: true, runValidators: true }
   );
