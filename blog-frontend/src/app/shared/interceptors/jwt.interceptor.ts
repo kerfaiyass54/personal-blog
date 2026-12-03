@@ -10,39 +10,33 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { LoginServiceService } from '../services/login-service.service';
+import { environment } from '../../environment';
 
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {
+  private readonly apiOrigin = new URL(environment.springApiUrl).origin;
 
   constructor(
     private authService: LoginServiceService,
     private router: Router
   ) {}
 
-  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+  intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
+    // Never leak bearer tokens to third-party AI services or arbitrary external URLs.
+    const requestOrigin = new URL(req.url, environment.springApiUrl).origin;
+    const isBackendRequest = requestOrigin === this.apiOrigin;
+    const token = isBackendRequest ? this.authService.getToken() : null;
 
-    const token = this.authService.getToken();
+    const request = token
+      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+      : req;
 
-    let clonedReq = req;
-
-    if (token) {
-      clonedReq = req.clone({
-        setHeaders: {
-          Authorization: 'Bearer ' + token
-        }
-      });
-    }
-
-    return next.handle(clonedReq).pipe(
+    return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-
-        if (error.status === 401) {
-          console.log("401 detected → logging out");
-
+        if (isBackendRequest && error.status === 401) {
           this.authService.logout();
           this.router.navigate(['/login'], { replaceUrl: true });
         }
-
         return throwError(() => error);
       })
     );

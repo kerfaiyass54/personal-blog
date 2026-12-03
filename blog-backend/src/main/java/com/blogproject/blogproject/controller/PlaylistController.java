@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/users/{email}/playlists")
-@CrossOrigin("*")
 public class PlaylistController {
 
     private final PlaylistService playlistService;

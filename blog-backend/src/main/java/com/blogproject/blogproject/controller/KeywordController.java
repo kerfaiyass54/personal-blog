@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/keywords")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 public class KeywordController {
 
     private final KeywordService keywordService;
