@@ -52,14 +52,19 @@ public class SecurityConfig {
                         .requestMatchers("/reset/**").permitAll()
 
                         .requestMatchers("/api/writer/**").hasRole("WRITER")
+                        .requestMatchers("/api/reader/**").hasRole("READER")
                         .requestMatchers(HttpMethod.POST, "/api/articles/**", "/api/lessons/**",
-                                "/api/skills/**", "/api/plans/**").hasRole("WRITER")
+                                "/api/skills/**", "/api/plans/**", "/api/flashcards/**",
+                                "/api/keywords/**", "/api/skill-keywords/**").hasRole("WRITER")
                         .requestMatchers(HttpMethod.PUT, "/api/articles/**", "/api/lessons/**",
-                                "/api/skills/**", "/api/plans/**").hasRole("WRITER")
+                                "/api/skills/**", "/api/plans/**", "/api/flashcards/**",
+                                "/api/keywords/**", "/api/skill-keywords/**").hasRole("WRITER")
                         .requestMatchers(HttpMethod.PATCH, "/api/articles/**", "/api/lessons/**",
-                                "/api/skills/**", "/api/plans/**").hasRole("WRITER")
+                                "/api/skills/**", "/api/plans/**", "/api/flashcards/**",
+                                "/api/keywords/**", "/api/skill-keywords/**").hasRole("WRITER")
                         .requestMatchers(HttpMethod.DELETE, "/api/articles/**", "/api/lessons/**",
-                                "/api/skills/**", "/api/plans/**").hasRole("WRITER")
+                                "/api/skills/**", "/api/plans/**", "/api/flashcards/**",
+                                "/api/keywords/**", "/api/skill-keywords/**").hasRole("WRITER")
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(errors -> errors
