@@ -10,7 +10,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/reader/statistics")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 public class ReaderStatisticsController {
 
     private final ReaderStatisticsService readerStatisticsService;

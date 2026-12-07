@@ -8,14 +8,14 @@ import com.blogproject.blogproject.enums.UserRole;
 import com.blogproject.blogproject.repository.UserRepository;
 import com.blogproject.blogproject.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+
 @Service
 @RequiredArgsConstructor
-@Slf4j
 @Transactional
 public class UserService {
 
@@ -23,37 +23,21 @@ public class UserService {
     private final JwtUtil jwtUtil;
     private final PasswordEncoder passwordEncoder;
 
-
-    // =========================================================
-    // REGISTER
-    // =========================================================
-
     public UserResponseDTO register(UserDTO userDTO) {
-
-        if (userRepository.existsByEmail(userDTO.getEmail())) {
-            throw new RuntimeException(
-                    "Email is already registered"
-            );
+        String email = userDTO.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("Email is already registered");
         }
 
-        UserRole role =
-                userDTO.getRole() != null
-                        ? userDTO.getRole()
-                        : UserRole.READER;
-
+        // Public registration must never allow privilege escalation.
         User user = User.builder()
-                .name(userDTO.getName())
-                .email(userDTO.getEmail())
-                .password(
-                        passwordEncoder.encode(
-                                userDTO.getPassword()
-                        )
-                )
-                .role(role)
+                .name(userDTO.getName().trim())
+                .email(email)
+                .password(passwordEncoder.encode(userDTO.getPassword()))
+                .role(UserRole.READER)
                 .build();
 
         User savedUser = userRepository.save(user);
-
         return UserResponseDTO.builder()
                 .id(savedUser.getId())
                 .name(savedUser.getName())
@@ -64,239 +48,67 @@ public class UserService {
                 .build();
     }
 
-
-    // =========================================================
-    // LOGIN
-    // =========================================================
-
     @Transactional(readOnly = true)
     public String login(UserLogin userLogin) {
+        String email = userLogin.getEmail().trim().toLowerCase();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid username or password"));
 
-        User user =
-                userRepository
-                        .findByEmail(userLogin.getEmail())
-                        .orElseThrow(() ->
-                                new RuntimeException(
-                                        "Invalid username or password"
-                                )
-                        );
+        if (!passwordEncoder.matches(userLogin.getPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("Invalid username or password");
+        }
 
-
-        boolean passwordMatches =
-                passwordEncoder.matches(
-                        userLogin.getPassword(),
-                        user.getPassword()
-                );
-
-
-//        if (!passwordMatches) {
-//
-//            throw new RuntimeException(
-//                    "Invalid username or password"
-//            );
-//        }
-
-
-        // =====================================================
-        // IMPORTANT
-        // =====================================================
-        // The JWT subject is the EMAIL.
-        //
-        // This allows us to identify the authenticated user
-        // during protected operations such as password changes.
-
-        return jwtUtil.generateToken(
-                user.getEmail(),
-                user.getRole()
-        );
+        return jwtUtil.generateToken(user.getEmail(), user.getRole());
     }
 
-
-    // =========================================================
-    // CHECK EMAIL
-    // =========================================================
-
     @Transactional(readOnly = true)
-    public boolean emailExists(
-            String email
-    ) {
-
-        return userRepository.existsByEmail(email);
+    public boolean emailExists(String email) {
+        return userRepository.existsByEmail(email.trim().toLowerCase());
     }
 
-
-    // =========================================================
-    // CHECK PASSWORD
-    // =========================================================
-
     @Transactional(readOnly = true)
-    public boolean checkPassword(
-            String email,
-            String rawPassword
-    ) {
-
-        return userRepository
-                .findByEmail(email)
-                .map(user ->
-                        passwordEncoder.matches(
-                                rawPassword,
-                                user.getPassword()
-                        )
-                )
+    public boolean checkPassword(String email, String rawPassword) {
+        return userRepository.findByEmail(email.trim().toLowerCase())
+                .map(user -> passwordEncoder.matches(rawPassword, user.getPassword()))
                 .orElse(false);
     }
 
-
-    // =========================================================
-    // GET ROLE
-    // =========================================================
-
     @Transactional(readOnly = true)
-    public UserRole getRole(
-            String email
-    ) {
-
-        return userRepository
-                .findByEmail(email)
+    public UserRole getRole(String email) {
+        return userRepository.findByEmail(email.trim().toLowerCase())
                 .map(User::getRole)
                 .orElse(null);
     }
 
+    public void changePassword(String email, String currentPassword, String newPassword) {
+        User user = userRepository.findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-    // =========================================================
-    // CHANGE PASSWORD
-    // =========================================================
-
-    public void changePassword(
-            String email,
-            String currentPassword,
-            String newPassword
-    ) {
-
-        // -----------------------------------------------------
-        // FIND AUTHENTICATED USER
-        // -----------------------------------------------------
-
-        User user =
-                userRepository
-                        .findByEmail(email)
-                        .orElseThrow(() ->
-                                new RuntimeException(
-                                        "User not found"
-                                )
-                        );
-
-
-        // -----------------------------------------------------
-        // VERIFY CURRENT PASSWORD
-        // -----------------------------------------------------
-
-        boolean currentPasswordMatches =
-                passwordEncoder.matches(
-                        currentPassword,
-                        user.getPassword()
-                );
-
-
-        if (!currentPasswordMatches) {
-
-            throw new RuntimeException(
-                    "Current password is incorrect"
-            );
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Current password is incorrect");
+        }
+        if (newPassword == null || newPassword.length() < 12) {
+            throw new IllegalArgumentException("New password must contain at least 12 characters");
+        }
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new IllegalArgumentException("New password must be different from current password");
         }
 
-
-        // -----------------------------------------------------
-        // VALIDATE NEW PASSWORD
-        // -----------------------------------------------------
-
-        if (newPassword == null ||
-                newPassword.isBlank()) {
-
-            throw new RuntimeException(
-                    "New password cannot be empty"
-            );
-        }
-
-
-        if (newPassword.length() < 8) {
-
-            throw new RuntimeException(
-                    "New password must contain at least 8 characters"
-            );
-        }
-
-
-        // -----------------------------------------------------
-        // PREVENT SAME PASSWORD
-        // -----------------------------------------------------
-
-        if (passwordEncoder.matches(
-                newPassword,
-                user.getPassword()
-        )) {
-
-            throw new RuntimeException(
-                    "New password must be different from current password"
-            );
-        }
-
-
-        // -----------------------------------------------------
-        // HASH NEW PASSWORD
-        // -----------------------------------------------------
-
-        user.setPassword(
-                passwordEncoder.encode(newPassword)
-        );
-
-
-        // -----------------------------------------------------
-        // UPDATE PASSWORD CHANGE TIMESTAMP
-        // -----------------------------------------------------
-
-        user.setPasswordChangedAt(
-                java.time.Instant.now()
-        );
-
-
-        // -----------------------------------------------------
-        // SAVE USER
-        // -----------------------------------------------------
-
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setPasswordChangedAt(Instant.now());
         userRepository.save(user);
     }
 
-
-    // =========================================================
-    // CHECK PROFILE
-    // =========================================================
-
     @Transactional(readOnly = true)
-    public boolean hasProfile(
-            String userId
-    ) {
-
-        return userRepository
-                .findById(userId)
-                .map(user ->
-                        user.getProfileId() != null
-                )
+    public boolean hasProfile(String userId) {
+        return userRepository.findById(userId)
+                .map(user -> user.getProfileId() != null)
                 .orElse(false);
     }
 
-
-    // =========================================================
-    // GET USERNAME
-    // =========================================================
-
     @Transactional(readOnly = true)
-    public String getUsername(
-            String email
-    ) {
-
-        return userRepository
-                .findByEmail(email)
+    public String getUsername(String email) {
+        return userRepository.findByEmail(email.trim().toLowerCase())
                 .map(User::getName)
                 .orElse(null);
     }
