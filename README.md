@@ -1,50 +1,107 @@
+# **Personal Blog Platform** ✍️📚
 
-# **Personal Blog Platform** 🌟
+[![My Skills](https://skillicons.dev/icons?i=java,spring,angular,ts,scss,bootstrap,mongodb,elasticsearch,kafka,docker,git,github,githubactions,npm,postman,idea,vscode)](https://skillicons.dev)
 
-[![My Skills](https://skillicons.dev/icons?i=py,docker,spring,angular,bootstrap,css,git,github,html,idea,mongodb,npm,postman)](https://skillicons.dev)
+A **full-stack personal blog and learning platform** built with **Angular 21** and **Spring Boot 4**, designed to help writers publish technical articles and structured lessons while giving readers a clean way to discover, search, and learn from content.
 
-A **modern, full-stack personal blog platform** built with **TypeScript, Angular, and Spring Boot**, designed for both content creators and readers. Perfect for sharing articles, IT lessons, and technical explanations with a clean, intuitive interface and robust backend.
+The platform combines a responsive Angular experience with a Java REST API, MongoDB persistence, Elasticsearch search capabilities, JWT-based security, Kafka integration, and real-time communication.
 
 ---
 
 ## ✨ **Key Features**
 
 ### **For Writers**
-✅ **Content Creation & Management**
-- Write, edit, and publish articles and technical lessons
-- Rich text editor for formatting content
-- Keyword and skill tagging for better organization
+✅ **Article & Learning Content Management**
+- Create, edit, and publish articles and technical lessons
+- Organize content with keywords, skills, and topic tags
+- Use a rich content-editing experience to structure explanations
+- Maintain and manage published content
 
-✅ **User Authentication & Security**
+✅ **Account & Access Management**
+- Register and sign in securely
 - JWT-based authentication
-- Role-based access control (Writer/Reader)
-- Secure login and registration with password recovery
+- Role-based access for writers and readers
+- Password recovery through email configuration
 
-✅ **Session Management**
-- Track login sessions with OS and browser detection
-- Alerts for suspicious login activities
-- Session history for security monitoring
+✅ **Account Security**
+- Track login sessions with browser and operating-system information
+- Review session history
+- Receive alerts for suspicious login activity
 
 ### **For Readers**
-✅ **Seamless Reading Experience**
-- Clean, responsive UI with intuitive navigation
-- Search and filter articles by tags, skills, and topics
-- Access to structured lessons and summaries
+✅ **Discover & Read**
+- Browse articles and structured lessons
+- Search and filter content by topics, skills, and tags
+- Read technical explanations and summaries through a responsive interface
 
-✅ **Personalized Content**
-- AI-powered recommendations for related articles
-- Easy-to-navigate dashboard with categorized content
+✅ **Personalized Learning**
+- Discover related articles through recommendation capabilities
+- Explore content organized around skills and keywords
+- Use a reader-focused interface for navigating learning material
 
-### **Backend & Infrastructure**
-✅ **Scalable Architecture**
-- MongoDB for flexible data storage
-- Elasticsearch for fast and relevant search
-- RESTful API design for seamless integration
+### **Platform & Backend**
+✅ **Search & Data**
+- MongoDB for application data
+- Elasticsearch integration for search-oriented capabilities
+- Kafka integration for asynchronous application workflows
 
-✅ **Performance & Reliability**
-- Optimized for high traffic
-- Docker support for easy deployment
-- GitHub Actions for CI/CD pipelines
+✅ **Communication & Reliability**
+- REST API built with Spring Boot
+- WebSocket support using STOMP
+- Input validation and Spring Security
+- GitHub Actions CI workflow with backend/frontend build and quality-analysis jobs
+
+---
+
+## 🏗️ **Architecture Overview**
+
+The project is organized into two main applications:
+
+```mermaid
+flowchart LR
+    Reader[Reader / Writer] --> UI[Angular 21 Frontend]
+    UI -->|HTTP REST + JWT| API[Spring Boot 4 API]
+    UI <-->|STOMP / WebSocket| API
+    API --> Mongo[(MongoDB)]
+    API --> ES[(Elasticsearch)]
+    API <--> Kafka[(Apache Kafka)]
+    API --> Mail[SMTP Email Provider]
+```
+
+**Main responsibilities**
+- **Angular frontend**: user interface, navigation, content workflows, authentication-aware views, and real-time client communication.
+- **Spring Boot backend**: REST endpoints, business logic, validation, authentication/authorization, persistence, search integration, email, and messaging.
+- **MongoDB**: primary document-oriented application datastore.
+- **Elasticsearch**: search and indexing capabilities.
+- **Kafka**: asynchronous messaging integration.
+- **SMTP**: account-related email delivery, including password recovery.
+
+---
+
+## 📁 **Repository Structure**
+
+```text
+personal-blog/
+├── blog-backend/             # Spring Boot REST API
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/         # Backend source code
+│   │   │   └── resources/    # Application configuration
+│   │   └── test/             # Backend tests
+│   └── pom.xml               # Maven dependencies and build
+│
+├── blog-frontend/            # Angular application
+│   ├── src/
+│   │   ├── app/              # Components, services, routes
+│   │   ├── assets/           # Static assets
+│   │   └── styles.scss       # Global styles
+│   ├── angular.json
+│   └── package.json
+│
+└── .github/
+    └── workflows/
+        └── ci.yml            # Build and quality-analysis workflow
+```
 
 ---
 
@@ -52,161 +109,232 @@ A **modern, full-stack personal blog platform** built with **TypeScript, Angular
 
 ### **Frontend**
 - **Framework**: Angular 21
+- **Language**: TypeScript 5.9
 - **Styling**: SCSS, Bootstrap 5
-- **State Management**: RxJS
-- **UI Components**: Material Design, Bootstrap Icons
+- **UI Components**: Angular Material, Bootstrap Icons
+- **Reactive Programming**: RxJS
 - **Notifications**: ngx-toastr
-- **Authentication**: JWT Decode
-- **WebSockets**: STOMP.js
+- **Authentication Utilities**: jwt-decode
+- **Real-Time Communication**: STOMP.js
 
 ### **Backend**
 - **Framework**: Spring Boot 4.0.0
-- **Language**: TypeScript (Frontend), Java 21 (Backend)
-- **Database**: MongoDB
-- **Search Engine**: Elasticsearch
-- **Security**: JWT, Spring Security
-- **Validation**: Spring Validation
+- **Language**: Java 21
 - **Build Tool**: Maven
+- **Data Storage**: Spring Data MongoDB
+- **Search**: Spring Data Elasticsearch
+- **Security**: Spring Security, JWT
+- **Messaging**: Spring Kafka
+- **Communication**: Spring Web MVC, WebSocket
+- **Validation**: Spring Validation
+- **Email**: Spring Boot Mail
+- **Utilities**: Lombok
 
-### **DevOps & Tools**
-- **IDE**: IntelliJ IDEA / VS Code
-- **Package Manager**: npm / yarn
+### **DevOps & Developer Tools**
 - **CI/CD**: GitHub Actions
-- **Containerization**: Docker
-- **Testing**: JUnit (Backend), Jasmine + Karma (Frontend)
+- **Containerization**: Docker (project setup/support)
+- **IDE**: IntelliJ IDEA / Visual Studio Code
+- **Package Manager**: npm
+- **API Testing**: Postman
+- **Code Quality**: SonarCloud workflow integration
 
 ---
 
 ## 📦 **Installation**
 
 ### **Prerequisites**
-Ensure you have the following installed:
-- **Node.js** v20+ ([Download](https://nodejs.org/))
-- **npm** or **yarn** (comes with Node.js)
-- **Angular CLI** (`npm install -g @angular/cli@21`)
-- **Java JDK 21** ([Download](https://www.oracle.com/java/technologies/javase/jdk21-archive-downloads.html))
-- **Maven 3.9.11** ([Download](https://maven.apache.org/download.cgi))
+
+Install the following tools before starting:
+
+- **Java JDK 21** ([Download](https://adoptium.net/temurin/releases/?version=21))
+- **Maven 3.9+** ([Download](https://maven.apache.org/download.cgi)) — or use the included Maven Wrapper if present
+- **Node.js** compatible with Angular 21 ([Download](https://nodejs.org/))
+- **npm** (included with Node.js)
+- **Angular CLI 21** (optional when using npm scripts)
 - **MongoDB** ([Download](https://www.mongodb.com/try/download/community))
-- **Python** (for backend scripts if needed)
+- **Elasticsearch** ([Download](https://www.elastic.co/downloads/elasticsearch))
+- **Apache Kafka** ([Download](https://kafka.apache.org/download/))
 
 ---
 
 ### **Quick Start**
 
 #### **1. Clone the Repository**
+
 ```bash
 git clone https://github.com/kerfaiyass54/personal-blog.git
 cd personal-blog
 ```
 
-#### **2. Set Up the Backend**
+#### **2. Configure the Backend**
+
+The backend configuration is in `blog-backend/src/main/resources/application.properties`. It supports environment-variable overrides.
+
+Set the required JWT secret and configure the services you intend to run:
+
+**Linux / macOS**
 ```bash
-# Navigate to the backend directory
+export JWT_SECRET="replace-with-a-long-random-secret"
+export MONGODB_URI="mongodb://localhost:27020/blog_database"
+export KAFKA_BOOTSTRAP_SERVERS="localhost:9092"
+export CORS_ALLOWED_ORIGINS="http://localhost:4200"
+```
+
+**PowerShell**
+```powershell
+$env:JWT_SECRET = "replace-with-a-long-random-secret"
+$env:MONGODB_URI = "mongodb://localhost:27020/blog_database"
+$env:KAFKA_BOOTSTRAP_SERVERS = "localhost:9092"
+$env:CORS_ALLOWED_ORIGINS = "http://localhost:4200"
+```
+
+For email-based features, configure `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_FROM`.
+
+> **Security:** Use a cryptographically secure JWT secret of at least 32 bytes. Keep credentials in environment variables or a local, untracked secrets file. Never commit real passwords, tokens, or production secrets.
+
+#### **3. Start the Backend**
+
+```bash
 cd blog-backend
 
-# Build and run the Spring Boot application
+# If the Maven Wrapper is available:
 ./mvnw spring-boot:run
+
+# Windows:
+mvnw.cmd spring-boot:run
+
+# Otherwise:
+mvn spring-boot:run
 ```
-The backend will start on `http://localhost:8083`.
 
-#### **3. Set Up the Frontend**
+The backend is configured to start at:
+
+```text
+http://localhost:8083
+```
+
+Make sure MongoDB is reachable at the URI configured in `MONGODB_URI`. Start Elasticsearch and Kafka as well when running features that depend on them.
+
+#### **4. Start the Frontend**
+
+Open a second terminal:
+
 ```bash
-# Navigate to the frontend directory
-cd ../blog-frontend
-
-# Install dependencies
+cd blog-frontend
 npm install
-
-# Start the Angular development server
 npm start
 ```
-The frontend will start on `http://localhost:4200`.
+
+The Angular development server is available at:
+
+```text
+http://localhost:4200
+```
 
 ---
 
-### **Environment Configuration**
-Configure the backend using the `.env` file or `application.properties` in `blog-backend/src/main/resources`:
+## ⚙️ **Configuration Reference**
 
-```properties
-# MongoDB Configuration
-spring.mongodb.uri=mongodb://localhost:27017/blog_database
+The backend reads the following environment variables:
 
-# Email Configuration (for password recovery)
-spring.mail.host=smtp.gmail.com
-spring.mail.port=587
-spring.mail.properties.mail.smtp.auth=true
-spring.mail.properties.mail.smtp.starttls.enable=true
-spring.mail.username=your-email@gmail.com
-spring.mail.password=your-email-password
-email=noreply@blogproject.com
+| Variable | Purpose | Default / Requirement |
+|---|---|---|
+| `SERVER_PORT` | Backend HTTP port | `8083` |
+| `MONGODB_URI` | MongoDB connection string | `mongodb://localhost:27020/blog_database` |
+| `JWT_SECRET` | JWT signing secret | **Required** |
+| `JWT_EXPIRATION_MS` | JWT lifetime in milliseconds | `900000` |
+| `CORS_ALLOWED_ORIGINS` | Allowed frontend origins | `http://localhost:4200` |
+| `KAFKA_BOOTSTRAP_SERVERS` | Kafka bootstrap servers | `localhost:9092` |
+| `MAIL_HOST` | SMTP server hostname | `smtp.gmail.com` |
+| `MAIL_PORT` | SMTP server port | `587` |
+| `MAIL_USERNAME` | SMTP account username | Empty by default |
+| `MAIL_PASSWORD` | SMTP account password / app password | Empty by default |
+| `MAIL_FROM` | Sender email address | `noreply@blogproject.com` |
 
-# Server Port
-server.port=8083
+The MongoDB default port is **27020** in the current backend configuration. Change `MONGODB_URI` if your local MongoDB instance uses another port.
+
+---
+
+## 🧪 **Build & Testing**
+
+### **Backend**
+
+```bash
+cd blog-backend
+mvn test
+mvn clean package
 ```
 
+If the repository includes a Maven Wrapper, you can replace `mvn` with `./mvnw` (or `mvnw.cmd` on Windows).
 
-## 🔧 **Configuration**
+### **Frontend**
 
-### **Environment Variables**
-Create a `.env` file in the root directory for local development:
-
-```env
-# Frontend
-NODE_ENV=development
-API_BASE_URL=http://localhost:8083/api
-
-# Backend (in application.properties)
-spring.mongodb.uri=mongodb://localhost:27017/blog_database
-spring.mail.username=your-email@gmail.com
-spring.mail.password=your-email-password
+```bash
+cd blog-frontend
+npm install
+npm test
+npm run build
+npm run format:check
 ```
 
-### **Customization**
-- **Backend**: Modify `application.properties` in `blog-backend/src/main/resources` for database connections, ports, and other configurations.
-- **Frontend**: Update `angular.json` to change build configurations, assets, and styles.
-- **Themes**: Customize the UI by modifying SCSS files in the `src/styles` directory.
+The repository's GitHub Actions workflow runs backend and frontend build jobs, followed by SonarCloud quality-analysis jobs. Configure the `SONAR_TOKEN` repository secret to enable authenticated SonarCloud scans.
+
+---
+
+## 🔐 **Security Notes**
+
+- JWT authentication is integrated with Spring Security.
+- Keep the JWT signing secret outside source control.
+- Configure CORS with the exact frontend origins required by your environment.
+- Use dedicated credentials for MongoDB, SMTP, and other external services.
+- Avoid exposing database, message-broker, or search-engine ports publicly in production.
+- Use HTTPS and secure deployment secrets outside local development.
 
 ---
 
 ## 🤝 **Contributing**
 
-We welcome contributions from the community! Here’s how you can get involved:
+Contributions, suggestions, and improvements are welcome!
 
-### **Development Setup**
-1. **Fork** the repository.
-2. **Clone** your fork locally.
-3. **Install** dependencies:
+### **Development Workflow**
+
+1. Fork the repository.
+2. Create a feature branch:
    ```bash
-   cd blog-backend && ./mvnw install
-   cd ../blog-frontend && npm install
+   git checkout -b feature/your-feature-name
    ```
-4. **Run** the application:
+3. Make focused changes and add or update tests.
+4. Run the relevant backend/frontend checks.
+5. Commit with a clear message:
    ```bash
-   cd blog-backend && ./mvnw spring-boot:run
-   cd ../blog-frontend && npm start
+   git commit -m "feat: describe your change"
    ```
+6. Push your branch and open a Pull Request against `main`.
 
 ### **Code Style Guidelines**
-- **TypeScript**: Follow TypeScript best practices and use interfaces for complex data structures.
-- **Angular**: Use standalone components where applicable and follow Angular’s style guide.
-- **Java**: Follow Spring Boot conventions and use Lombok for reducing boilerplate code.
-- **Testing**: Write unit tests for critical components and ensure test coverage is maintained.
 
-### **Pull Request Process**
-1. **Create** a new branch for your feature or bug fix.
-2. **Commit** changes with clear, concise messages.
-3. **Push** your branch and open a **Pull Request** to the `main` branch.
-4. **Review**: Your PR will be reviewed by maintainers. Address any feedback and iterate as needed.
+- **Angular / TypeScript**: prefer clear component and service responsibilities, typed models, and consistent RxJS patterns.
+- **SCSS**: keep styles maintainable and scoped to the relevant UI.
+- **Java**: follow Spring conventions and keep controllers, services, and persistence responsibilities separated.
+- **Security**: never commit secrets or weaken authentication and authorization checks.
+- **Testing**: add tests for new behavior and regression cases.
 
 ---
 
+## 💡 **Ideas for Future Improvements**
 
+- Expand article discovery with richer search filters.
+- Improve recommendation explainability and personalization controls.
+- Add more automated integration tests for MongoDB, Elasticsearch, and Kafka workflows.
+- Add deployment examples for local development and production environments.
+- Improve observability with structured logs, metrics, and health checks.
+
+---
 
 ## 🚀 **Get Started Today!**
 
-Ready to build your personal blog platform? Follow the steps above to set up and start contributing. Whether you're a developer looking to enhance your skills or a content creator wanting a robust platform, this project is for you!
+Explore the project, publish technical knowledge, and build a better learning experience for developers.
 
-🌟 **Star this repository** to show your support and stay updated with the latest developments!
+If you find the project useful, consider giving the repository a ⭐ and sharing feedback.
 
-Happy coding! 💻🚀
-
+**Happy coding!** 💻📖
